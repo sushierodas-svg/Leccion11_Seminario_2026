@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lección 11 – Póster Científico Individual</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --orange: #db6015;
+    --yellow: #f7be00;
+    --blue-dark: #244b5a;
+    --red-brick: #993921;
+    --bg-light: #f0f8ff;
+    --white: #ffffff;
+    --green: #27ae60;
+    --red: #e74c3c;
+    --gray-light: #f5f6fa;
+    --gray-mid: #b0b8c1;
+    --shadow: 0 4px 24px rgba(36,75,90,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg-light);
+    color: var(--blue-dark);
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .slides-wrapper { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+  .slide {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: none; flex-direction: column;
+    overflow-y: auto;
+    padding: 30px 60px 80px;
+    background: var(--white);
+    animation: fadeIn 0.35s ease;
+  }
+  .slide.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .nav-arrow {
+    position: fixed; top: 50%; transform: translateY(-50%);
+    width: 52px; height: 52px; border-radius: 50%; border: none;
+    background: var(--blue-dark); color: var(--white);
+    font-size: 24px; cursor: pointer; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.25); transition: all 0.2s;
+  }
+  .nav-arrow:hover { background: var(--orange); transform: translateY(-50%) scale(1.1); }
+  .nav-arrow.left { left: 8px; }
+  .nav-arrow.right { right: 8px; }
+  .nav-arrow:disabled { opacity: 0.3; cursor: default; }
+  .nav-arrow:disabled:hover { background: var(--blue-dark); transform: translateY(-50%); }
+
+  .progress-bar {
+    position: fixed; bottom: 0; left: 0; height: 6px;
+    background: linear-gradient(90deg, var(--orange), var(--yellow));
+    transition: width 0.4s ease; z-index: 100; border-radius: 0 3px 3px 0;
+  }
+
+  .slide-counter {
+    position: fixed; bottom: 14px; right: 20px;
+    font-size: 15px; color: var(--gray-mid); z-index: 100; font-weight: 700;
+  }
+
+  .slide-header {
+    background: var(--blue-dark); color: var(--white);
+    padding: 18px 30px; border-radius: 14px; margin-bottom: 22px;
+    text-align: center; font-size: 28px; font-weight: 800;
+  }
+
+  .cover {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 40px 20px;
+  }
+  .cover-icon { font-size: 80px; margin-bottom: 18px; }
+  .cover h1 { font-size: 42px; font-weight: 800; color: var(--blue-dark); margin-bottom: 8px; }
+  .cover h2 { font-size: 22px; font-weight: 600; color: var(--orange); margin-bottom: 24px; }
+  .cover p { font-size: 17px; color: #5a7a8a; max-width: 600px; line-height: 1.7; }
+  .cover .badge {
+    margin-top: 20px; background: var(--yellow); color: var(--blue-dark);
+    padding: 8px 22px; border-radius: 30px; font-weight: 700; font-size: 15px;
+  }
+
+  .content-area {
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: flex-start; gap: 16px;
+  }
+
+  .card {
+    background: var(--white); border-radius: 14px; padding: 22px 26px;
+    box-shadow: var(--shadow); border-left: 5px solid var(--orange);
+  }
+  .card h3 { font-size: 20px; color: var(--orange); margin-bottom: 10px; font-weight: 700; }
+  .card p, .card li { font-size: 17px; line-height: 1.7; }
+  .card ul { padding-left: 22px; }
+  .card ul li { margin-bottom: 6px; }
+  .card.blue-border { border-left-color: var(--blue-dark); }
+  .card.green-border { border-left-color: var(--green); }
+  .card.red-border { border-left-color: var(--red-brick); }
+  .card.yellow-border { border-left-color: var(--yellow); }
+
+  .tip-bar {
+    background: linear-gradient(135deg, #fff7e0, #fff3cc);
+    border-left: 5px solid var(--yellow); border-radius: 10px;
+    padding: 14px 20px; font-size: 16px; line-height: 1.6;
+  }
+  .tip-bar strong { color: var(--orange); }
+
+  .red-box {
+    background: #fdf0ee; border: 2px solid var(--red-brick);
+    border-radius: 10px; padding: 16px 20px; font-size: 16px; line-height: 1.6;
+  }
+  .red-box strong { color: var(--red-brick); }
+
+  .highlight-box {
+    background: linear-gradient(135deg, #e8f4f8, #d4ecf7);
+    border-radius: 12px; padding: 18px 22px; font-size: 17px; line-height: 1.7;
+    border-left: 5px solid var(--blue-dark);
+  }
+
+  .section-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px;
+  }
+  .section-card {
+    background: var(--gray-light); border-radius: 12px; padding: 16px 20px;
+    border-left: 4px solid var(--orange);
+  }
+  .section-card h4 { font-size: 16px; font-weight: 800; color: var(--blue-dark); margin-bottom: 6px; }
+  .section-card p { font-size: 14px; line-height: 1.6; color: #5a7a8a; }
+  .section-card .pts {
+    display: inline-block; background: var(--orange); color: white;
+    padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    margin-top: 6px;
+  }
+
+  .rubric-table {
+    width: 100%; border-collapse: collapse; margin: 14px 0;
+    font-size: 15px; border-radius: 10px; overflow: hidden;
+  }
+  .rubric-table thead th {
+    background: var(--blue-dark); color: var(--white);
+    padding: 12px 14px; font-weight: 700; text-align: left;
+  }
+  .rubric-table tbody td {
+    padding: 10px 14px; border-bottom: 1px solid #e0e8ef;
+  }
+  .rubric-table tbody tr:nth-child(even) { background: var(--gray-light); }
+  .rubric-table .pts-col { text-align: center; font-weight: 800; color: var(--orange); width: 70px; }
+  .rubric-total {
+    background: var(--blue-dark); color: var(--white);
+    font-weight: 800; text-align: right;
+  }
+  .rubric-total td { padding: 12px 14px; }
+
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    padding: 12px 16px; font-size: 17px; display: flex; align-items: flex-start;
+    gap: 10px; border-bottom: 1px solid #eee;
+  }
+  .checklist li span.check-icon { font-size: 20px; flex-shrink: 0; }
+
+  @media (max-width: 700px) {
+    .slide { padding: 18px 20px 70px; }
+    .slide-header { font-size: 22px; padding: 14px 18px; }
+    .cover h1 { font-size: 30px; }
+    .cover h2 { font-size: 18px; }
+    .nav-arrow { width: 42px; height: 42px; font-size: 20px; }
+    .section-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<button class="nav-arrow left" onclick="changeSlide(-1)">&#10094;</button>
+<button class="nav-arrow right" onclick="changeSlide(1)">&#10095;</button>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-counter" id="slideCounter"></div>
+
+<div class="slides-wrapper">
+
+  <!-- ═══════════ SLIDE 1: PORTADA ═══════════ -->
+  <div class="slide active">
+    <div class="cover">
+      <div class="cover-icon">🧪</div>
+      <h1>Póster Científico Individual</h1>
+      <h2>Lección 11 · Seminario Etapa III</h2>
+      <p>Es momento de plasmar toda tu investigación en un póster científico. Este será el producto visual que presentarás oralmente como evaluación final de tu proyecto.</p>
+      <div class="badge">5.° Bachillerato · Colegio Escolaris · 2026</div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 2: ¿QUÉ VAMOS A HACER? ═══════════ -->
+  <div class="slide">
+    <div class="slide-header">📌 ¿Qué Vamos a Hacer?</div>
+    <div class="content-area">
+      <div class="card">
+        <h3>Tu producto final: un póster científico</h3>
+        <p>Vas a diseñar un <strong>póster científico digital individual</strong> que resuma tu proyecto de investigación acción. El póster se basa en el tema de tu equipo, pero contextualizado con tu estudio individual dentro del eje:</p>
+      </div>
+      <div class="highlight-box">
+        <strong>🌍 Eje temático:</strong> "Derechos humanos"
+      </div>
+      <div class="card blue-border">
+        <h3>Información importante:</h3>
+        <ul>
+          <li>El póster es <strong>individual</strong> — cada estudiante elabora el suyo.</li>
+          <li>Se elabora en <strong>Canva o PowerPoint</strong> en formato vertical (tipo póster).</li>
+          <li>Se entrega como <strong>imagen (PNG/JPG) o PDF</strong>.</li>
+          <li>Debes enviar tu póster <strong>para revisión en la fecha establecida</strong>, antes de la presentación oral.</li>
+          <li>Después lo presentarás oralmente por Microsoft Teams (Lección 12).</li>
+        </ul>
+      </div>
+      <div class="red-box">
+        <strong>⚠️ Sobre el uso de IA:</strong> Puedes usar inteligencia artificial <strong>únicamente para generar imágenes</strong> decorativas o ilustrativas para tu póster. Sin embargo, <strong>NO puedes elaborar todo el póster con IA</strong>. El contenido (textos, hallazgos, reflexión) debe ser redactado con tus propias palabras.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 3: ¿QUÉ ES UN PÓSTER? ═══════════ -->
+  <div class="slide">
+    <div class="slide-header">🔬 ¿Qué es un Póster Científico?</div>
+    <div class="content-area">
+      <div class="card">
+        <h3>Una herramienta de comunicación académica</h3>
+        <p>Un póster científico es un <strong>resumen visual</strong> de una investigación. Se usa en congresos, ferias científicas y eventos académicos para presentar hallazgos de forma clara, atractiva y organizada. Combina texto breve, gráficas, imágenes y datos clave.</p>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div class="card green-border">
+          <h3>✅ Un buen póster tiene:</h3>
+          <ul>
+            <li>Información concisa y clara</li>
+            <li>Datos y evidencias visuales</li>
+            <li>Secciones bien organizadas</li>
+            <li>Diseño limpio y legible</li>
+            <li>Tu voz como investigador</li>
+          </ul>
+        </div>
+        <div class="card red-border">
+          <h3>❌ Un póster NO es:</h3>
+          <ul>
+            <li>Copiar y pegar texto largo</li>
+            <li>Un ensayo o documento escrito</li>
+            <li>Un collage sin estructura</li>
+            <li>Información sin sustento</li>
+            <li>Un póster completamente generado por IA</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tip-bar">
+        <strong>💡 Consejo:</strong> Piensa en tu póster como una historia visual de tu investigación. Alguien debería poder entender tu proyecto con solo verlo por unos minutos.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 4: SECCIONES PARTE 1 ═══════════ -->
+  <div class="slide">
+    <div class="slide-header">📐 Secciones del Póster (Parte 1)</div>
+    <div class="content-area">
+      <p style="font-size:17px; margin-bottom:10px;">Tu póster debe incluir las siguientes secciones. Cada una tiene un punteo asignado:</p>
+      <div class="section-grid">
+        <div class="section-card">
+          <h4>1. Título y datos del estudiante</h4>
+          <p>Título claro de tu investigación, tu nombre completo, grado, sección y nombre del colegio.</p>
+          <span class="pts">1 punto</span>
+        </div>
+        <div class="section-card" style="border-left-color:var(--blue-dark);">
+          <h4>2. Contexto</h4>
+          <p>Describe brevemente el contexto de tu investigación: dónde se realizó, qué problema abordaste y por qué es importante.</p>
+          <span class="pts">2 puntos</span>
+        </div>
+        <div class="section-card" style="border-left-color:var(--green);">
+          <h4>3. Derecho humano relacionado</h4>
+          <p>Identifica y explica el derecho humano que se relaciona con tu tema de investigación.</p>
+          <span class="pts">2 puntos</span>
+        </div>
+        <div class="section-card" style="border-left-color:var(--yellow);">
+          <h4>4. Causas y consecuencias</h4>
+          <p>Presenta las causas del problema y las consecuencias que genera en tu entorno y comunidad.</p>
+          <span class="pts">2 puntos</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 5: SECCIONES PARTE 2 ═══════════ -->
+  <div class="slide">
+    <div class="slide-header">📐 Secciones del Póster (Parte 2)</div>
+    <div class="content-area">
+      <div class="section-grid">
+        <div class="section-card" style="border-left-color:var(--red-brick);">
+          <h4>5. Evidencia</h4>
+          <p>Incluye datos de tu encuesta: gráficas, porcentajes, hallazgos cuantitativos y cualitativos que respalden tu investigación.</p>
+          <span class="pts">2 puntos</span>
+        </div>
+        <div class="section-card" style="border-left-color:var(--blue-dark);">
+          <h4>6. Propuesta de acción</h4>
+          <p>Describe la acción que realizaste o propones para contribuir a la solución del problema. Sé concreto y realista.</p>
+          <span class="pts">2 puntos</span>
+        </div>
+        <div class="section-card" style="border-left-color:var(--green);">
+          <h4>7. Reflexión final</h4>
+          <p>Comparte qué aprendiste, qué impacto tuvo tu proyecto y qué recomendarías para futuras acciones.</p>
+          <span class="pts">2 puntos</span>
+        </div>
+        <div class="section-card" style="border-left-color:var(--orange);">
+          <h4>8. Diseño visual</h4>
+          <p>El póster debe ser legible, organizado, con buen contraste de colores, imágenes con fuente citada y tipografía clara.</p>
+          <span class="pts">2 puntos</span>
+        </div>
+      </div>
+      <div class="tip-bar" style="margin-top:12px;">
+        <strong>💡 Referencias:</strong> Si usas imágenes de internet, incluye la fuente debajo de cada imagen. Si usas datos de otros autores, cítalos brevemente.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 6: HERRAMIENTAS Y FORMATO ═══════════ -->
+  <div class="slide">
+    <div class="slide-header">🛠️ Herramientas y Formato</div>
+    <div class="content-area">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div class="card blue-border">
+          <h3>🎨 Canva</h3>
+          <ul>
+            <li>Busca "póster científico" en las plantillas.</li>
+            <li>Usa formato vertical (portrait).</li>
+            <li>Descarga como PNG, JPG o PDF.</li>
+            <li>Es gratuito con tu cuenta de correo.</li>
+          </ul>
+        </div>
+        <div class="card green-border">
+          <h3>📊 PowerPoint</h3>
+          <ul>
+            <li>Configura el tamaño de página a formato póster vertical.</li>
+            <li>Usa una sola diapositiva grande.</li>
+            <li>Exporta como imagen o PDF.</li>
+            <li>Ya lo tienes con tu cuenta institucional.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card yellow-border">
+        <h3>📏 Especificaciones de diseño</h3>
+        <ul>
+          <li><strong>Orientación:</strong> Vertical (portrait), tipo póster.</li>
+          <li><strong>Legibilidad:</strong> Títulos grandes, texto de cuerpo legible, suficiente contraste.</li>
+          <li><strong>Imágenes:</strong> De buena calidad, con fuente citada.</li>
+          <li><strong>Gráficas:</strong> Exporta las gráficas de tu encuesta e insértalas en el póster.</li>
+          <li><strong>Entrega:</strong> Imagen (PNG/JPG) o PDF. Nombre: <strong>L11_TuNombre_Poster</strong></li>
+        </ul>
+      </div>
+      <div class="red-box">
+        <strong>📌 Importante:</strong> Debes enviar tu póster para <strong>revisión y aprobación</strong> en la fecha que tu docente establezca. No podrás presentar oralmente un póster que no haya sido revisado previamente.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 7: RÚBRICA ═══════════ -->
+  <div class="slide">
+    <div class="slide-header">📊 Rúbrica: Póster Científico (15 puntos)</div>
+    <div class="content-area">
+      <table class="rubric-table">
+        <thead>
+          <tr><th>N.°</th><th>Criterio</th><th>Descripción</th><th class="pts-col">Pts</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><strong>Título y datos</strong></td><td>Título claro, nombre, grado, sección, colegio.</td><td class="pts-col">1</td></tr>
+          <tr><td>2</td><td><strong>Contexto</strong></td><td>Describe dónde se realizó, el problema y su importancia.</td><td class="pts-col">2</td></tr>
+          <tr><td>3</td><td><strong>Derecho humano</strong></td><td>Identifica y explica el derecho humano relacionado con su tema.</td><td class="pts-col">2</td></tr>
+          <tr><td>4</td><td><strong>Causas y consecuencias</strong></td><td>Presenta causas y consecuencias del problema con claridad.</td><td class="pts-col">2</td></tr>
+          <tr><td>5</td><td><strong>Evidencia</strong></td><td>Incluye datos reales: gráficas, porcentajes, hallazgos.</td><td class="pts-col">2</td></tr>
+          <tr><td>6</td><td><strong>Propuesta de acción</strong></td><td>Describe la acción realizada o propuesta de forma concreta.</td><td class="pts-col">2</td></tr>
+          <tr><td>7</td><td><strong>Reflexión final</strong></td><td>Comparte aprendizajes, impacto y recomendaciones.</td><td class="pts-col">2</td></tr>
+          <tr><td>8</td><td><strong>Diseño visual</strong></td><td>Legible, organizado, buen contraste, imágenes con fuente.</td><td class="pts-col">2</td></tr>
+        </tbody>
+        <tr class="rubric-total"><td colspan="3" style="text-align:right;">TOTAL</td><td class="pts-col" style="color:var(--yellow);">15</td></tr>
+      </table>
+      <div class="tip-bar">
+        <strong>💡 Consejo:</strong> Antes de entregar, revisa tu póster con esta rúbrica como lista de verificación. Asegúrate de que cada sección esté completa y bien redactada.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 8: CHECKLIST ═══════════ -->
+  <div class="slide">
+    <div class="slide-header">✅ Checklist de Entrega</div>
+    <div class="content-area">
+      <div class="card">
+        <h3>Antes de entregar tu póster, verifica:</h3>
+      </div>
+      <ul class="checklist">
+        <li><span class="check-icon">☑️</span> Mi póster tiene las 8 secciones completas (título, contexto, derecho humano, causas, evidencia, propuesta, reflexión, diseño).</li>
+        <li><span class="check-icon">☑️</span> Incluí datos reales de mi encuesta (gráficas, porcentajes).</li>
+        <li><span class="check-icon">☑️</span> Identifiqué el derecho humano relacionado con mi tema de investigación.</li>
+        <li><span class="check-icon">☑️</span> El contenido es con mis propias palabras (IA solo para imágenes, no para el contenido del póster).</li>
+        <li><span class="check-icon">☑️</span> Las imágenes tienen buena calidad y fuente citada.</li>
+        <li><span class="check-icon">☑️</span> El texto es legible, con buen tamaño y contraste de colores.</li>
+        <li><span class="check-icon">☑️</span> El formato es vertical (portrait), tipo póster.</li>
+        <li><span class="check-icon">☑️</span> Guardé el archivo como PNG, JPG o PDF.</li>
+        <li><span class="check-icon">☑️</span> El nombre del archivo es: <strong>L11_MiNombre_Poster</strong></li>
+        <li><span class="check-icon">☑️</span> Lo envié para revisión en la fecha establecida.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 9: CIERRE ═══════════ -->
+  <div class="slide">
+    <div class="cover">
+      <div class="cover-icon">🌟</div>
+      <h1>Tu Investigación, Tu Póster</h1>
+      <h2>Hazlo con orgullo — es TU trabajo</h2>
+      <p>Este póster es la representación visual de todo tu esfuerzo durante el semestre. Cada dato, cada hallazgo y cada reflexión son tuyos. Preséntalo con confianza.</p>
+      <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+        <div class="badge">🎨 Diseña con cuidado</div>
+        <div class="badge" style="background:var(--orange); color:white;">📊 Incluye tus datos</div>
+        <div class="badge">📤 Envía para revisión</div>
+      </div>
+      <p style="margin-top:24px; font-size:15px; color:var(--gray-mid);">Seminario Etapa III · Colegio Escolaris · 2026</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+  const total = slides.length;
+
+  function showSlide(n) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(n, total - 1));
+    slides[current].classList.add('active');
+    updateUI();
+  }
+  function changeSlide(d) { showSlide(current + d); }
+  function updateUI() {
+    document.getElementById('progressBar').style.width = ((current + 1) / total * 100) + '%';
+    document.getElementById('slideCounter').textContent = (current + 1) + ' / ' + total;
+    document.querySelector('.nav-arrow.left').disabled = current === 0;
+    document.querySelector('.nav-arrow.right').disabled = current === total - 1;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].screenX;
+    if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1);
+  });
+
+  updateUI();
+</script>
+
+</body>
+</html>
